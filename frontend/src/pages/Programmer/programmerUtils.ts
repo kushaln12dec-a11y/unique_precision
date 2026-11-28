@@ -113,9 +113,11 @@ export const calculateTotals = (form: CutForm, config: CalculationConfig = {}): 
     const pipHours = Number(config.pipExtraHours ?? 1) || 1;
     const extraHoursPerUnit = (form.pipFinish ? pipHours : 0) + (form.critical ? complexHours : 0);
 
-    const rowHours = qtyFirstSettingRuleApplied
+    const rawRowHours = qtyFirstSettingRuleApplied
       ? passPlusSettingWithMin + (extraHoursPerUnit * qty)
       : (passPlusSettingWithMin + extraHoursPerUnit) * qty;
+    const rowMinApplied = rawRowHours > 0 && rawRowHours < 1;
+    const rowHours = rowMinApplied ? 1 : rawRowHours;
 
     return {
       rowIndex: index + 1,
@@ -138,11 +140,18 @@ export const calculateTotals = (form: CutForm, config: CalculationConfig = {}): 
       extraHoursPerUnit,
       qty,
       qtyFirstSettingRuleApplied,
+      rawRowHours,
+      rowMinApplied,
       rowHours,
     };
   });
 
-  const subtotalBeforeExtras = rows.reduce((sum, row) => sum + row.rowHours, 0);
+  const rawSubtotalBeforeExtras = rows.reduce((sum, row) => sum + row.rawRowHours, 0);
+  const clampedSubtotalBeforeExtras = rows.reduce((sum, row) => sum + row.rowHours, 0);
+  const totalQty = rows.reduce((sum, row) => sum + row.qty, 0);
+  const cumulativeAverage = totalQty > 0 ? rawSubtotalBeforeExtras / totalQty : 0;
+  const cumulativeAvgRuleApplied = rows.length > 1 && totalQty > 0 && cumulativeAverage < 1;
+  const subtotalBeforeExtras = cumulativeAvgRuleApplied ? totalQty * 1 : clampedSubtotalBeforeExtras;
   const extraHours = rows.reduce((sum, row) => sum + (row.extraHoursPerUnit * row.qty), 0);
   const manualTotalHrsRaw = String(form.manualTotalHrs ?? "").trim();
   const manualTotalHrs = Number(manualTotalHrsRaw);
@@ -163,7 +172,11 @@ export const calculateTotals = (form: CutForm, config: CalculationConfig = {}): 
     estimatedTime: estimatedHoursFromAmount(totalAmount),
     wedmBreakdown: {
       rows,
+      rawSubtotalBeforeExtras,
       subtotalBeforeExtras,
+      totalQty,
+      cumulativeAverage,
+      cumulativeAvgRuleApplied,
       extraHours,
       finalHours: totalHrs,
       rate: customerRate,

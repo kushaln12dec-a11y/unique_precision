@@ -174,7 +174,7 @@ export const buildToolingSpareInspectionReportHtml = (payload: ToolingSpareInspe
     .meta-table td strong { font-weight: 800; }
 
     /* ---- Report table ---- */
-    .report-table { border-collapse: collapse; width: 100%; table-layout: fixed; flex: 1; }
+    .report-table { border-collapse: collapse; width: 100%; flex: 0 0 auto; table-layout: fixed; }
     .report-table td, .report-table th { border: 1px solid #111827; padding: 5px 4px; vertical-align: middle; }
     .head th {
       background: #f3f4f6;
@@ -184,12 +184,13 @@ export const buildToolingSpareInspectionReportHtml = (payload: ToolingSpareInspe
       text-align: center;
       white-space: normal;
       word-break: keep-all;
+      height: 36px;
     }
     .center { text-align: center; }
-    .body-row td { font-size: 13px; line-height: 1.25; }
+    .body-row td { font-size: 13px; line-height: 1.25; height: 28px; }
 
     /* ---- Signature row ---- */
-    .sig-table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+    .sig-table { border-collapse: collapse; width: 100%; table-layout: fixed; margin-top: auto; }
     .sig-table td { border: 1px solid #111827; padding: 10px 14px; vertical-align: bottom; font-size: 13px; }
     .sig-label { font-weight: 800; font-size: 12px; line-height: 1.35; }
     .sig-name { font-weight: 700; font-size: 14px; text-transform: uppercase; }

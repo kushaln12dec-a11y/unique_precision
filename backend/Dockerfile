@@ -1,15 +1,12 @@
-# Place this file at backend/Dockerfile (i.e. INSIDE the backend folder) if your
-# Railway service's Root Directory is set to "backend". Self-contained: builds
-# only the backend, since the frontend is deployed separately (Cloudflare Pages).
+# Backend-only Dockerfile for Railway (Root Directory = "backend").
+# PDF generation uses @sparticuz/chromium (self-contained) — no system Chrome needed.
+# This cuts build time from ~25 min to ~3 min.
 
-FROM node:22-bookworm-slim AS base
+FROM node:22-bookworm-slim
 
+# Runtime libs required by @sparticuz/chromium's bundled Chromium
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    wget gnupg ca-certificates \
-    && wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /usr/share/keyrings/google-chrome.gpg \
-    && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] http://dl.google.com/linux/chrome/deb/ stable main" > /etc/apt/sources.list.d/google-chrome.list \
-    && apt-get update && apt-get install -y --no-install-recommends \
-    google-chrome-stable \
+    ca-certificates \
     fonts-liberation \
     libasound2 \
     libatk-bridge2.0-0 \
@@ -37,22 +34,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     xdg-utils \
     && rm -rf /var/lib/apt/lists/*
 
+# Do NOT download Chromium via puppeteer-core install;
+# @sparticuz/chromium supplies the binary at runtime.
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
-ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/google-chrome-stable
 ENV NODE_ENV=production
 
 WORKDIR /app
 
-# Build context here is the backend/ folder itself (Root Directory = backend),
-# so paths are relative to backend/, not the monorepo root.
+# Build context is backend/ (Railway Root Directory = "backend")
 COPY package.json package-lock.json* ./
 RUN npm install --include=dev
 COPY . .
 RUN npx prisma generate && npm run build
-
-# Build-time sanity check: fail loudly here if any library is still missing,
-# instead of discovering it at request time in production.
-RUN google-chrome-stable --headless --disable-gpu --no-sandbox --dump-dom about:blank > /dev/null
 
 EXPOSE 5000
 CMD ["sh", "-c", "npx prisma db push --accept-data-loss || true; node dist/index.js"]

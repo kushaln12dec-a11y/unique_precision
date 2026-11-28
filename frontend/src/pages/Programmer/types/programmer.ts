@@ -76,6 +76,8 @@ export type WedmRowBreakdown = {
   extraHoursPerUnit: number;
   qty: number;
   qtyFirstSettingRuleApplied: boolean;
+  rawRowHours: number;
+  rowMinApplied: boolean;
   rowHours: number;
 };
 
@@ -100,7 +102,11 @@ export type CalculationResult = {
   estimatedTime: number;
   wedmBreakdown: {
     rows: WedmRowBreakdown[];
+    rawSubtotalBeforeExtras: number;
     subtotalBeforeExtras: number;
+    totalQty: number;
+    cumulativeAverage: number;
+    cumulativeAvgRuleApplied: boolean;
     extraHours: number;
     finalHours: number;
     rate: number;

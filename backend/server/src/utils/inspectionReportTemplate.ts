@@ -455,7 +455,7 @@ export const buildInspectionReportHtml = (payload: GenerateInspectionReportPaylo
     .report-table {
       margin-top: 4px;
       width: 100%;
-      flex: 1;
+      flex: 0 0 auto;
       border-collapse: collapse;
       table-layout: fixed;
       color: #2c49a6;
@@ -467,7 +467,7 @@ export const buildInspectionReportHtml = (payload: GenerateInspectionReportPaylo
       padding: 1px 2px;
       vertical-align: middle;
       line-height: 1.02;
-      height: 14px;
+      height: 15px;
     }
     .report-table thead th {
       background: #efedcf;
@@ -510,8 +510,8 @@ export const buildInspectionReportHtml = (payload: GenerateInspectionReportPaylo
       margin-right: 1px;
     }
     .remarks {
-      margin-top: 2px;
-      padding: 3px 4px 1px;
+      margin-top: auto;
+      padding: 6px 4px 1px;
       font-size: 10px;
       color: #2e4ba8;
       font-weight: 700;
