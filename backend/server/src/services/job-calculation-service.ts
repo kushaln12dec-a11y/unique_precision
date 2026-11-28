@@ -52,9 +52,12 @@ export const calculateJob = (input: JobCalculationInput) => {
   // Setting hours matching frontend configuredSettingHours logic
   const settingHrs = settingLevel > 0 ? 0.5 : 0;
 
-  // Rule: min 1 hr per unit for (cutAfterPass + settingHrs)
+  // Rule: min 1 hr per unit for (cutAfterPass + settingHrs), min 1 hr per row, and min 1 hr cumulative average across qty
   const totalHrsPerUnit = Math.max(1, cutAfterPass + settingHrs);
-  const totalHrs = totalHrsPerUnit * quantity;
+  const rawTotalHrs = totalHrsPerUnit * quantity;
+  const clampedRowHrs = rawTotalHrs > 0 && rawTotalHrs < 1 ? 1 : rawTotalHrs;
+  const cumulativeAverage = quantity > 0 ? rawTotalHrs / quantity : 0;
+  const totalHrs = quantity > 0 && cumulativeAverage < 1 ? quantity * 1 : clampedRowHrs;
   const totalAmount = totalHrs * rate;
 
   return { 
